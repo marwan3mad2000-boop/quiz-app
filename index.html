@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuizUp — Trivia Quiz</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,sans-serif}
+body{min-height:100vh;background:linear-gradient(135deg,#4c1d95,#1e1b4b);display:flex;justify-content:center;align-items:center;padding:20px;color:#ede9fe}
+.card{width:100%;max-width:560px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:32px;backdrop-filter:blur(10px)}
+.top{display:flex;justify-content:space-between;font-size:.8rem;color:#c4b5fd;margin-bottom:12px}
+.bar{height:6px;background:rgba(255,255,255,.12);border-radius:3px;margin-bottom:26px;overflow:hidden}
+.bar div{height:100%;background:linear-gradient(90deg,#a78bfa,#f472b6);border-radius:3px;transition:width .4s}
+h1{font-size:1.4rem;margin-bottom:22px;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{text-align:left;padding:15px 18px;border-radius:14px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#ede9fe;font-size:.95rem;cursor:pointer;transition:all .2s}
+.opt:hover:not(:disabled){background:rgba(255,255,255,.14);transform:translateX(4px)}
+.opt.correct{background:#166534;border-color:#22c55e}
+.opt.wrong{background:#7f1d1d;border-color:#ef4444}
+.opt:disabled{cursor:default;opacity:.85}
+.next{margin-top:22px;width:100%;padding:14px;border:none;border-radius:14px;background:linear-gradient(90deg,#8b5cf6,#ec4899);color:#fff;font-weight:700;font-size:1rem;cursor:pointer;display:none}
+.next.show{display:block;animation:fade .3s}
+@keyframes fade{from{opacity:0}}
+.score{text-align:center}
+.score .big{font-size:4rem;font-weight:800;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.score p{color:#c4b5fd;margin:10px 0 22px}
+</style>
+</head>
+<body>
+<div class="card" id="card"></div>
+<script>
+const Q=[
+{q:'Which keyword declares a block-scoped variable in JavaScript?',o:['var','let','function','global'],a:1},
+{q:'What does CSS stand for?',o:['Computer Style Sheets','Cascading Style Sheets','Creative Style System','Coded Style Sheets'],a:1},
+{q:'Which HTML tag creates a hyperlink?',o:['<link>','<href>','<a>','<url>'],a:2},
+{q:'What does JSON.parse() do?',o:['Converts object to string','Converts string to object','Validates JSON','Formats JSON'],a:1},
+{q:'Which method adds an element to the end of an array?',o:['shift()','unshift()','pop()','push()'],a:3},
+{q:'In Git, what does "git clone" do?',o:['Deletes a repo','Copies a remote repo locally','Merges branches','Creates a branch'],a:1},
+{q:'Which of these is NOT a JavaScript data type?',o:['boolean','undefined','character','symbol'],a:2},
+{q:'What does the "box-sizing: border-box" CSS rule do?',o:['Hides the border','Includes padding and border in element width','Makes boxes circular','Adds a shadow'],a:1},
+{q:'Which HTTP method is typically used to update data?',o:['GET','POST','PUT','FETCH'],a:2},
+{q:'What does DOM stand for?',o:['Document Object Model','Data Order Method','Digital Ordinance Model','Document Order Mode'],a:0}];
+let i=0,score=0,answered=false;
+function render(){
+answered=false;
+if(i>=Q.length){finish();return}
+const q=Q[i];
+document.getElementById('card').innerHTML=`
+<div class="top"><span>Question ${i+1} of ${Q.length}</span><span>Score: ${score}</span></div>
+<div class="bar"><div style="width:${(i/Q.length)*100}%"></div></div>
+<h1>${q.q}</h1>
+<div class="opts">${q.o.map((o,n)=>`<button class="opt" onclick="pick(${n},this)">${o}</button>`).join('')}</div>
+<button class="next" id="next" onclick="i++;render()">${i+1===Q.length?'See results':'Next question'} →</button>`;
+}
+function pick(n,btn){
+if(answered)return;answered=true;
+const q=Q[i],opts=document.querySelectorAll('.opt');
+opts.forEach(b=>b.disabled=true);
+opts[q.a].classList.add('correct');
+if(n===q.a)score++;else btn.classList.add('wrong');
+document.querySelector('.top span:last-child').textContent='Score: '+score;
+document.getElementById('next').classList.add('show');
+}
+function finish(){
+const pct=Math.round(score/Q.length*100);
+const msg=pct>=80?'Outstanding! 🏆':pct>=60?'Well done! 🎉':pct>=40?'Not bad — keep practicing 💪':'Keep learning, you will get there 📚';
+document.getElementById('card').innerHTML=`
+<div class="score"><div class="big">${score}/${Q.length}</div>
+<p>${msg}<br>You answered ${pct}% correctly.</p>
+<button class="next show" onclick="i=0;score=0;render()">Play again</button></div>`;
+}
+render();
+</script>
+</body>
+</html>
